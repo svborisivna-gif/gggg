@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Тест: Команда повторення з лічильником у Python (for та range())</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared tokens */
+      --positive: #198038;
+      --warning: #8a6400;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header block */
+    .test-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .header-subtitle {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Reference strip (collapsible) */
+    .ref-details {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+    }
+    .ref-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-weight: 600;
+      font-size: var(--body-size);
+      min-height: 44px;
+      user-select: none;
+    }
+    .ref-summary::-webkit-details-marker { display: none; }
+    .ref-summary:hover {
+      background-color: var(--surface-container-high);
+    }
+    .ref-chevron {
+      transition: transform var(--dur-short) var(--ease-out);
+      flex-shrink: 0;
+    }
+    .ref-details[open] .ref-chevron {
+      transform: rotate(180deg);
+    }
+    .ref-body {
+      padding: 0 var(--space-md) var(--space-md) var(--space-md);
+      border-top: var(--rule);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+    }
+    .ref-item {
+      background-color: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--rule);
+    }
+    .ref-item code {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .ref-item p {
+      margin: var(--space-xs) 0 0 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Scoreboard / Status strip */
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      grid-column: span 3;
+    }
+    .metric-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .metric-tile.action-tile {
+      grid-column: span 3;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .key-value-sub {
+      font-size: 1rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+    .metric-meta {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* 12-segment progress bar */
+    .progress-strip {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .progress-seg {
+      height: 6px;
+      background-color: var(--surface-container-high);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .progress-seg.is-filled {
+      background-color: var(--primary);
+    }
+    .progress-seg.is-correct {
+      background-color: var(--tertiary);
+    }
+    .progress-seg.is-wrong {
+      background-color: var(--error);
+    }
+
+    /* Buttons (Carbon) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding-left: var(--space-sm);
+      padding-right: var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-danger-armed {
+      background-color: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn-danger-armed:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--error), var(--on-surface) 20%);
+    }
+
+    /* Inline notification banner */
+    .notice-banner {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .notice-banner.is-success {
+      border-left-color: var(--tertiary);
+    }
+    .notice-banner.is-warning {
+      border-left-color: var(--warning);
+    }
+    .notice-banner.is-error {
+      border-left-color: var(--error);
+    }
+    .notice-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .notice-title {
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .notice-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag.tag-neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag.tag-success {
+      background-color: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+    .tag.tag-error {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+    .tag.tag-warning {
+      background-color: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Section Headers */
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .section-title strong {
+      font-weight: 600;
+    }
+    .section-lead {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      max-width: 65ch;
+    }
+
+    /* Filter Tabs (Carbon) */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Part 1 Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .task-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-left: 3px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .task-card.state-answered {
+      border-left-color: var(--primary);
+    }
+    .task-card.state-correct {
+      border-left-color: var(--tertiary);
+    }
+    .task-card.state-wrong {
+      border-left-color: var(--error);
+    }
+    .task-card.is-hidden-by-filter {
+      display: none;
+    }
+
+    .task-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .task-meta-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Python code box */
+    .code-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      color: var(--on-surface);
+    }
+    .code-line {
+      display: grid;
+      grid-template-columns: 1.5rem minmax(0, 1fr);
+      gap: var(--space-sm);
+      white-space: pre;
+    }
+    .line-num {
+      color: var(--on-surface-variant);
+      user-select: none;
+      text-align: right;
+      font-size: 0.75rem;
+      padding-top: 2px;
+    }
+    .tok-kw { color: var(--primary); font-weight: 600; }
+    .tok-fn { color: var(--data-2); font-weight: 500; }
+    .tok-num { color: var(--data-3); }
+    .tok-str { color: var(--data-4); }
+
+    /* Yes/No binary choice buttons */
+    .task-prompt {
+      margin: 0;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .choice-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .choice-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .choice-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .choice-btn[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .choice-btn.is-correct-choice {
+      background-color: var(--tertiary-container);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+      font-weight: 600;
+    }
+    .choice-btn.is-wrong-choice {
+      background-color: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+      font-weight: 600;
+    }
+
+    /* Explanation feedback box */
+    .feedback-box {
+      background-color: var(--background);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .feedback-box.is-correct {
+      border-left-color: var(--tertiary);
+    }
+    .feedback-box.is-wrong {
+      border-left-color: var(--error);
+    }
+    .feedback-title {
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .feedback-box.is-correct .feedback-title { color: var(--tertiary); }
+    .feedback-box.is-wrong .feedback-title { color: var(--error); }
+    .feedback-body {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+
+    /* Part 2 Matching Workspace */
+    .matching-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .matching-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .match-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      border-left: 3px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .match-card.is-focused-task {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+    .match-card.state-answered {
+      border-left-color: var(--primary);
+    }
+    .match-card.state-correct {
+      border-left-color: var(--tertiary);
+    }
+    .match-card.state-wrong {
+      border-left-color: var(--error);
+    }
+    .match-card.is-hidden-by-filter {
+      display: none;
+    }
+
+    .match-control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .carbon-select {
+      height: 44px;
+      width: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-xl) 0 var(--space-md);
+      font-size: 0.9375rem;
+      cursor: pointer;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--on-surface) 50%), linear-gradient(135deg, var(--on-surface) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .carbon-select.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .carbon-select.is-correct {
+      border-bottom: 2px solid var(--tertiary);
+    }
+
+    .select-pick-btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background-color: var(--background);
+      color: var(--primary);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .select-pick-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .select-pick-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Output Bank Panel */
+    .bank-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .bank-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .bank-title {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 600;
+    }
+    .bank-hint {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .bank-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .bank-option {
+      width: 100%;
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .bank-option:hover {
+      background-color: var(--surface-container-high);
+    }
+    .bank-option.is-assigned {
+      border-left: 3px solid var(--primary);
+    }
+    .bank-option-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .bank-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+    .bank-option.is-assigned .bank-letter {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .bank-output {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .bank-status {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      text-align: right;
+    }
+
+    /* Footer */
+    .test-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+    .test-footer p { margin: 0; }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .scoreboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-tile,
+      .metric-tile.action-tile {
+        grid-column: span 1;
+      }
+      .matching-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .scoreboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .choice-group {
+        grid-template-columns: 1fr;
+      }
+      .match-control-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Header -->
+    <header class="test-header">
+      <span class="mono-label">ІНФОРМАТИКА · PYTHON 3 · ТЕМАТИЧНЕ ОЦІНЮВАННЯ (12 БАЛІВ)</span>
+      <h1 class="headline">Команда повторення з лічильником у Python: <strong>for та range()</strong></h1>
+      <p class="header-subtitle">
+        Інтерактивний тест для перевірки знань із двох частин: пошук помилок у фрагментах програм (6 балів) та встановлення відповідності між кодом і виведеним результатом (6 балів).
+      </p>
+
+      <details class="ref-details">
+        <summary class="ref-summary">
+          <span>Коротка пам’ятка: синтаксис for та range()</span>
+          <svg class="ref-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M4 6l4 4 4-4"/>
+          </svg>
+        </summary>
+        <div class="ref-body">
+          <div class="ref-item">
+            <code>for x in range(n):</code>
+            <p>Заголовок циклу завершується двокрапкою (:), а тіло циклу має однаковий відступ (4 пробіли).</p>
+          </div>
+          <div class="ref-item">
+            <code>range(stop)</code>
+            <p>Генерує цілі числа від 0 до stop − 1 включно. Межа stop не входить до послідовності.</p>
+          </div>
+          <div class="ref-item">
+            <code>range(start, stop, step)</code>
+            <p>Генерує цілі числа від start до stop (не включно) з кроком step. Усі аргументи — лише цілі числа (int).</p>
+          </div>
+        </div>
+      </details>
+    </header>
+
+    <!-- Scoreboard & Primary Controls -->
+    <section aria-label="Стан виконання та результат">
+      <div class="scoreboard-grid">
+        <div class="metric-tile key-tile">
+          <span class="mono-label">ПІДСУМКОВИЙ БАЛ</span>
+          <div class="key-value" id="total-score-display">0 <span class="key-value-sub">/ 12</span></div>
+          <p class="metric-meta" id="score-level-text">Очікує перевірки</p>
+          <div class="progress-strip" id="progress-strip" aria-hidden="true"></div>
+        </div>
+
+        <div class="metric-tile">
+          <span class="mono-label">ЧАСТИНА 1 · ПОМИЛКИ В КОДІ</span>
+          <div class="key-value" id="part1-score-display">0 <span class="key-value-sub">/ 6</span></div>
+          <p class="metric-meta" id="part1-progress-text">Дано відповідей: 0 із 6</p>
+        </div>
+
+        <div class="metric-tile">
+          <span class="mono-label">ЧАСТИНА 2 · СПІВСТАВЛЕННЯ</span>
+          <div class="key-value" id="part2-score-display">0 <span class="key-value-sub">/ 6</span></div>
+          <p class="metric-meta" id="part2-progress-text">Дано відповідей: 0 із 6</p>
+        </div>
+
+        <div class="metric-tile action-tile">
+          <button type="button" class="btn btn-primary" id="btn-check-test" onclick="checkTest()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M3 8.5l3.2 3.2L13 4.8"/>
+            </svg>
+            <span id="btn-check-label">Перевірити тест</span>
+          </button>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-reset-test" onclick="resetTest(this)">
+              Скинути
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-export-txt" onclick="exportResults()" disabled>
+              Звіт (.txt)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Status / Result Banner -->
+      <div class="notice-banner" id="status-banner" style="margin-top: var(--space-md);" role="status" aria-live="polite">
+        <div class="notice-text">
+          <p class="notice-title" id="banner-title">Тест готовий до виконання</p>
+          <p class="notice-desc" id="banner-desc">Оберіть відповіді у всіх 12 завданнях і натисніть «Перевірити тест», щоб дізнатися свій бал та побачити пояснення.</p>
+        </div>
+        <div class="tabs-bar" id="filter-tabs" style="display: none;">
+          <button type="button" class="tab-btn is-active" data-filter="all" onclick="setFilterMode('all')">Усі (12)</button>
+          <button type="button" class="tab-btn" data-filter="wrong" onclick="setFilterMode('wrong')">З помилкою</button>
+          <button type="button" class="tab-btn" data-filter="correct" onclick="setFilterMode('correct')">Правильні</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 1: Error Detection -->
+    <section class="section-block" aria-labelledby="part1-heading">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">ЧАСТИНА 1 · ЗАВДАННЯ 1–6 · ПО 1 БАЛУ</span>
+          <h2 class="section-title" id="part1-heading">Визначення <strong>наявності помилки</strong> в коді</h2>
+          <p class="section-lead">Уважно перегляньте кожен фрагмент програми на Python та визначте, чи виникне помилка під час її запуску («Так» або «Ні»).</p>
+        </div>
+        <span class="tag tag-neutral" id="part1-summary-tag">Максимум: 6 балів</span>
+      </div>
+
+      <div class="cards-grid" id="part1-container"></div>
+    </section>
+
+    <!-- Part 2: Code-to-Output Matching -->
+    <section class="section-block" aria-labelledby="part2-heading">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">ЧАСТИНА 2 · ЗАВДАННЯ 7–12 · ПО 1 БАЛУ</span>
+          <h2 class="section-title" id="part2-heading">Співставлення <strong>коду програми з результатом</strong></h2>
+          <p class="section-lead">Установіть відповідність між кожною програмою (7–12) та послідовністю чисел, яку вона виведе на екран (А–Е). Можна обирати зі списку або клацати на банк результатів праворуч.</p>
+        </div>
+        <span class="tag tag-neutral" id="part2-summary-tag">Максимум: 6 балів</span>
+      </div>
+
+      <div class="matching-workspace">
+        <div class="matching-list" id="part2-container"></div>
+
+        <aside class="bank-panel" aria-labelledby="bank-heading">
+          <div class="bank-header">
+            <span class="mono-label">БАНК РЕЗУЛЬТАТІВ ВИВЕДЕННЯ</span>
+            <h3 class="bank-title" id="bank-heading">Доступні результати (А–Е)</h3>
+            <p class="bank-hint" id="bank-active-hint">Натисніть «Обрати з банку» в завданні 7–12, а потім клацніть на відповідний результат нижче.</p>
+          </div>
+          <div class="bank-options" id="output-bank-container"></div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="test-footer">
+      <p>Джерела матеріалу: документація Python 3 (python.org), матеріали про синтаксис і семантику Python (Вікіпедія).</p>
+      <p class="mono-label">ШКАЛА ОЦІНЮВАННЯ: 1–3 ПОЧАТКОВИЙ · 4–6 СЕРЕДНІЙ · 7–9 ДОСТАТНІЙ · 10–12 ВИСОКИЙ</p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    const PART1_QUESTIONS = [
+      {
+        id: 1,
+        code: `for i in range(5)\n    print(i)`,
+        correctAnswer: `yes`,
+        explanation: `У рядку 1 після заголовка циклу for i in range(5) пропущено двокрапку (:). Без неї Python виведе синтаксичну помилку SyntaxError.`
+      },
+      {
+        id: 2,
+        code: `for k in range(4):\n    print(k * 2)`,
+        correctAnswer: `no`,
+        explanation: `Помилки немає. Функція range(4) формує числа 0, 1, 2, 3, синтаксис і відступ у 4 пробіли правильні. На екран виведуться числа 0, 2, 4, 6.`
+      },
+      {
+        id: 3,
+        code: `for x in range(1, 6):\nprint(x)`,
+        correctAnswer: `yes`,
+        explanation: `У рядку 2 тіло циклу print(x) записане без відступу. У Python команди всередині циклу обов’язково виділяються відступом (зазвичай 4 пробіли), інакше виникає IndentationError.`
+      },
+      {
+        id: 4,
+        code: `for n in range(1, 5, 0.5):\n    print(n)`,
+        correctAnswer: `yes`,
+        explanation: `Функція range() приймає лише цілі числа (int). Дробовий крок 0.5 викликає помилку типу TypeError.`
+      },
+      {
+        id: 5,
+        code: `for i in range(5, 0, -1):\n    print(i)`,
+        correctAnswer: `no`,
+        explanation: `Помилки немає. З від’ємним кроком -1 цикл рахує у зворотному порядку від 5 до 1 (кінцеве значення 0 не включається).`
+      },
+      {
+        id: 6,
+        code: `s = 0\nfor i in range(1, 4):\n    s += i\nprint(s)`,
+        correctAnswer: `no`,
+        explanation: `Помилки немає. Змінна s накопичує суму 1 + 2 + 3, а команда print(s) без відступу виконується один раз після завершення циклу та виводить 6.`
+      }
+    ];
+
+    const OUTPUT_OPTIONS = [
+      { letter: `А`, output: `2 4 6 8` },
+      { letter: `Б`, output: `0 1 2 3` },
+      { letter: `В`, output: `8 6 4 2` },
+      { letter: `Г`, output: `0 2 4 6` },
+      { letter: `Д`, output: `1 4 7` },
+      { letter: `Е`, output: `2 3 4 5` }
+    ];
+
+    const PART2_QUESTIONS = [
+      {
+        id: 7,
+        code: `for i in range(4):\n    print(i, end=" ")`,
+        correctLetter: `Б`,
+        explanation: `range(4) з одним аргументом починає відлік із 0 і зупиняється перед 4: отримуємо послідовність 0 1 2 3 (варіант Б).`
+      },
+      {
+        id: 8,
+        code: `for i in range(2, 6):\n    print(i, end=" ")`,
+        correctLetter: `Е`,
+        explanation: `range(2, 6) починає з 2 включно і завершується перед 6: отримуємо 2 3 4 5 (варіант Е).`
+      },
+      {
+        id: 9,
+        code: `for i in range(1, 10, 3):\n    print(i, end=" ")`,
+        correctLetter: `Д`,
+        explanation: `Старт із 1, крок +3: 1 → 4 → 7. Наступне число 10 не входить, оскільки верхня межа range() не включається (варіант Д).`
+      },
+      {
+        id: 10,
+        code: `for i in range(8, 1, -2):\n    print(i, end=" ")`,
+        correctLetter: `В`,
+        explanation: `Старт із 8, крок -2: 8 → 6 → 4 → 2. Наступне число 0 уже менше за 1, тому цикл завершується (варіант В).`
+      },
+      {
+        id: 11,
+        code: `for i in range(1, 5):\n    print(i * 2, end=" ")`,
+        correctLetter: `А`,
+        explanation: `Лічильник i набуває значень 1, 2, 3, 4, а команда print(i * 2) виводить подвоєні числа: 2 4 6 8 (варіант А).`
+      },
+      {
+        id: 12,
+        code: `for i in range(0, 7, 2):\n    print(i, end=" ")`,
+        correctLetter: `Г`,
+        explanation: `Старт із 0, крок +2 до 7 (не включно): отримуємо парні числа 0 2 4 6 (варіант Г).`
+      }
+    ];
+
+    let appState = {
+      part1: {},
+      part2: {},
+      checked: false,
+      filterMode: `all`,
+      activePart2Task: 7
+    };
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function highlightPythonLine(line) {
+      const escaped = escapeHtml(line);
+      let out = escaped;
+      out = out.replace(/(&quot;[^&]*&quot;)/g, `<span class="tok-str">$1</span>`);
+      out = out.replace(/\b(for|in)\b/g, `<span class="tok-kw">$1</span>`);
+      out = out.replace(/\b(range|print)\b/g, `<span class="tok-fn">$1</span>`);
+      out = out.replace(/(^|[\s(,=])(-?\d+(?:\.\d+)?)\b/g, `$1<span class="tok-num">$2</span>`);
+      return out;
+    }
+
+    function renderCodeBlock(code) {
+      const lines = code.split(`\n`);
+      return lines.map(function (line, idx) {
+        return `<div class="code-line"><span class="line-num">${idx + 1}</span><span>${highlightPythonLine(line)}</span></div>`;
+      }).join(``);
+    }
+
+    function getLevelInfo(score) {
+      if (score >= 10) return { label: `Високий рівень (10–12)`, tone: `is-success` };
+      if (score >= 7) return { label: `Достатній рівень (7–9)`, tone: `is-success` };
+      if (score >= 4) return { label: `Середній рівень (4–6)`, tone: `is-warning` };
+      return { label: `Початковий рівень (0–3)`, tone: `is-error` };
+    }
+
+    function computeScores() {
+      let p1Score = 0;
+      let p1Answered = 0;
+      PART1_QUESTIONS.forEach(function (q) {
+        const ans = appState.part1[String(q.id)];
+        if (ans) {
+          p1Answered += 1;
+          if (ans === q.correctAnswer) p1Score += 1;
+        }
+      });
+
+      let p2Score = 0;
+      let p2Answered = 0;
+      PART2_QUESTIONS.forEach(function (q) {
+        const ans = appState.part2[String(q.id)];
+        if (ans) {
+          p2Answered += 1;
+          if (ans === q.correctLetter) p2Score += 1;
+        }
+      });
+
+      return {
+        p1Score: p1Score,
+        p1Answered: p1Answered,
+        p2Score: p2Score,
+        p2Answered: p2Answered,
+        totalScore: p1Score + p2Score,
+        totalAnswered: p1Answered + p2Answered
+      };
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          /* Ignore transient host save error */
+        }
+      }
+    }
+
+    function selectPart1Answer(questionId, value) {
+      appState.part1[String(questionId)] = value;
+      if (appState.checked) {
+        appState.checked = false;
+        appState.filterMode = `all`;
+      }
+      resetArmButton();
+      renderAll();
+      persistState();
+    }
+
+    function selectPart2Answer(questionId, letter) {
+      if (letter) {
+        appState.part2[String(questionId)] = letter;
+      } else {
+        delete appState.part2[String(questionId)];
+      }
+      if (appState.checked) {
+        appState.checked = false;
+        appState.filterMode = `all`;
+      }
+      resetArmButton();
+      renderAll();
+      persistState();
+    }
+
+    function setActivePart2Task(questionId) {
+      appState.activePart2Task = questionId;
+      renderPart2();
+      renderOutputBank();
+      persistState();
+    }
+
+    function assignFromBank(letter) {
+      const targetId = appState.activePart2Task || 7;
+      const currentVal = appState.part2[String(targetId)];
+      if (currentVal === letter) {
+        delete appState.part2[String(targetId)];
+      } else {
+        appState.part2[String(targetId)] = letter;
+        const nextUnanswered = PART2_QUESTIONS.find(function (q) {
+          return q.id !== targetId && !appState.part2[String(q.id)];
+        });
+        if (nextUnanswered) {
+          appState.activePart2Task = nextUnanswered.id;
+        }
+      }
+      if (appState.checked) {
+        appState.checked = false;
+        appState.filterMode = `all`;
+      }
+      resetArmButton();
+      renderAll();
+      persistState();
+    }
+
+    function checkTest() {
+      appState.checked = true;
+      appState.filterMode = `all`;
+      resetArmButton();
+      renderAll();
+      persistState();
+      const banner = document.getElementById(`status-banner`);
+      if (banner) {
+        banner.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function resetArmButton() {
+      const btn = document.getElementById(`btn-reset-test`);
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Скинути`;
+        btn.classList.remove(`btn-danger-armed`);
+        btn.classList.add(`btn-secondary`);
+      }
+    }
+
+    function resetTest(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Підтвердити скидання`;
+        btn.classList.remove(`btn-secondary`);
+        btn.classList.add(`btn-danger-armed`);
+        return;
+      }
+      appState = {
+        part1: {},
+        part2: {},
+        checked: false,
+        filterMode: `all`,
+        activePart2Task: 7
+      };
+      resetArmButton();
+      renderAll();
+      persistState();
+    }
+
+    function setFilterMode(mode) {
+      appState.filterMode = mode;
+      renderAll();
+      persistState();
+    }
+
+    function exportResults() {
+      if (!appState.checked) return;
+      const scores = computeScores();
+      const level = getLevelInfo(scores.totalScore);
+      const lines = [
+        `РЕЗУЛЬТАТ ТЕСТУ: КОМАНДА ПОВТОРЕННЯ З ЛІЧИЛЬНИКОМ У PYTHON (for та range())`,
+        `========================================================================`,
+        `Підсумковий бал: ${scores.totalScore} / 12 (${level.label})`,
+        `Частина 1 (Пошук помилок у коді): ${scores.p1Score} / 6`,
+        `Частина 2 (Співставлення коду з результатом): ${scores.p2Score} / 6`,
+        ``,
+        `ДЕТАЛІЗАЦІЯ ВІДПОВІДЕЙ:`,
+        `--- Частина 1 ---`
+      ];
+
+      PART1_QUESTIONS.forEach(function (q) {
+        const ans = appState.part1[String(q.id)];
+        const ansLabel = ans === `yes` ? `Так` : (ans === `no` ? `Ні` : `Не обрано`);
+        const corrLabel = q.correctAnswer === `yes` ? `Так` : `Ні`;
+        const pt = ans === q.correctAnswer ? 1 : 0;
+        lines.push(`Завдання ${q.id}: ваша відповідь — ${ansLabel} | правильно — ${corrLabel} (${pt} б.)`);
+      });
+
+      lines.push(``);
+      lines.push(`--- Частина 2 ---`);
+      PART2_QUESTIONS.forEach(function (q) {
+        const ans = appState.part2[String(q.id)] || `Не обрано`;
+        const pt = ans === q.correctLetter ? 1 : 0;
+        lines.push(`Завдання ${q.id}: ваша відповідь — ${ans} | правильно — ${q.correctLetter} (${pt} б.)`);
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join(`\n`),
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `python-for-range-test-result.txt`
+        });
+      }
+    }
+
+    function renderScoreboard() {
+      const scores = computeScores();
+      const totalEl = document.getElementById(`total-score-display`);
+      const p1El = document.getElementById(`part1-score-display`);
+      const p2El = document.getElementById(`part2-score-display`);
+      const p1ProgEl = document.getElementById(`part1-progress-text`);
+      const p2ProgEl = document.getElementById(`part2-progress-text`);
+      const levelEl = document.getElementById(`score-level-text`);
+      const stripEl = document.getElementById(`progress-strip`);
+      const bannerEl = document.getElementById(`status-banner`);
+      const bannerTitle = document.getElementById(`banner-title`);
+      const bannerDesc = document.getElementById(`banner-desc`);
+      const filterTabs = document.getElementById(`filter-tabs`);
+      const checkLabel = document.getElementById(`btn-check-label`);
+      const exportBtn = document.getElementById(`btn-export-txt`);
+      const p1Tag = document.getElementById(`part1-summary-tag`);
+      const p2Tag = document.getElementById(`part2-summary-tag`);
+
+      if (totalEl) {
+        totalEl.innerHTML = appState.checked
+          ? `${scores.totalScore} <span class="key-value-sub">/ 12</span>`
+          : `— <span class="key-value-sub">/ 12</span>`;
+      }
+      if (p1El) {
+        p1El.innerHTML = appState.checked
+          ? `${scores.p1Score} <span class="key-value-sub">/ 6</span>`
+          : `${scores.p1Answered} <span class="key-value-sub">/ 6</span>`;
+      }
+      if (p2El) {
+        p2El.innerHTML = appState.checked
+          ? `${scores.p2Score} <span class="key-value-sub">/ 6</span>`
+          : `${scores.p2Answered} <span class="key-value-sub">/ 6</span>`;
+      }
+      if (p1ProgEl) {
+        p1ProgEl.textContent = appState.checked
+          ? `Набрано балів: ${scores.p1Score} із 6`
+          : `Дано відповідей: ${scores.p1Answered} із 6`;
+      }
+      if (p2ProgEl) {
+        p2ProgEl.textContent = appState.checked
+          ? `Набрано балів: ${scores.p2Score} із 6`
+          : `Дано відповідей: ${scores.p2Answered} із 6`;
+      }
+
+      if (levelEl) {
+        if (appState.checked) {
+          levelEl.textContent = getLevelInfo(scores.totalScore).label;
+        } else {
+          levelEl.textContent = `Опрацьовано завдань: ${scores.totalAnswered} із 12`;
+        }
+      }
+
+      if (stripEl) {
+        let segsHtml = ``;
+        PART1_QUESTIONS.forEach(function (q) {
+          const ans = appState.part1[String(q.id)];
+          let cls = `progress-seg`;
+          if (appState.checked) {
+            cls += ans === q.correctAnswer ? ` is-correct` : ` is-wrong`;
+          } else if (ans) {
+            cls += ` is-filled`;
+          }
+          segsHtml += `<span class="${cls}"></span>`;
+        });
+        PART2_QUESTIONS.forEach(function (q) {
+          const ans = appState.part2[String(q.id)];
+          let cls = `progress-seg`;
+          if (appState.checked) {
+            cls += ans === q.correctLetter ? ` is-correct` : ` is-wrong`;
+          } else if (ans) {
+            cls += ` is-filled`;
+          }
+          segsHtml += `<span class="${cls}"></span>`;
+        });
+        stripEl.innerHTML = segsHtml;
+      }
+
+      if (checkLabel) {
+        checkLabel.textContent = appState.checked ? `Оновити перевірку` : `Перевірити тест`;
+      }
+      if (exportBtn) {
+        exportBtn.disabled = !appState.checked;
+      }
+
+      if (p1Tag) {
+        if (appState.checked) {
+          p1Tag.textContent = `Результат: ${scores.p1Score} / 6 б.`;
+          p1Tag.className = scores.p1Score === 6 ? `tag tag-success` : `tag`;
+        } else {
+          p1Tag.textContent = `Максимум: 6 балів`;
+          p1Tag.className = `tag tag-neutral`;
+        }
+      }
+      if (p2Tag) {
+        if (appState.checked) {
+          p2Tag.textContent = `Результат: ${scores.p2Score} / 6 б.`;
+          p2Tag.className = scores.p2Score === 6 ? `tag tag-success` : `tag`;
+        } else {
+          p2Tag.textContent = `Максимум: 6 балів`;
+          p2Tag.className = `tag tag-neutral`;
+        }
+      }
+
+      if (bannerEl && bannerTitle && bannerDesc && filterTabs) {
+        bannerEl.classList.remove(`is-success`, `is-warning`, `is-error`);
+        if (appState.checked) {
+          const lvl = getLevelInfo(scores.totalScore);
+          bannerEl.classList.add(lvl.tone);
+          bannerTitle.textContent = `Перевірку завершено: ${scores.totalScore} із 12 балів — ${lvl.label}`;
+          const missing = 12 - scores.totalAnswered;
+          bannerDesc.textContent = missing > 0
+            ? `Частина 1: ${scores.p1Score}/6 · Частина 2: ${scores.p2Score}/6. Незаповнених завдань: ${missing} (зараховано 0 б.). Ви можете змінити відповіді й перевірити знову.`
+            : `Частина 1: ${scores.p1Score}/6 · Частина 2: ${scores.p2Score}/6. Нижче наведено пояснення до кожного завдання.`;
+          filterTabs.style.display = `flex`;
+          const tabBtns = filterTabs.querySelectorAll(`.tab-btn`);
+          tabBtns.forEach(function (tb) {
+            tb.classList.toggle(`is-active`, tb.dataset.filter === appState.filterMode);
+          });
+        } else {
+          filterTabs.style.display = `none`;
+          if (scores.totalAnswered === 12) {
+            bannerTitle.textContent = `Усі 12 завдань заповнено`;
+            bannerDesc.textContent = `Натисніть «Перевірити тест», щоб підрахувати підсумковий бал і переглянути розбір кожного коду.`;
+          } else {
+            bannerTitle.textContent = `Виконайте завдання та перевірте результат`;
+            bannerDesc.textContent = `Залишилося заповнити завдань: ${12 - scores.totalAnswered}. Кожна правильна відповідь оцінюється в 1 бал.`;
+          }
+        }
+      }
+    }
+
+    function renderPart1() {
+      const container = document.getElementById(`part1-container`);
+      if (!container) return;
+
+      container.innerHTML = PART1_QUESTIONS.map(function (q) {
+        const userAns = appState.part1[String(q.id)] || ``;
+        const isCorrect = appState.checked && userAns === q.correctAnswer;
+        const isWrong = appState.checked && userAns !== q.correctAnswer;
+
+        let cardCls = `task-card`;
+        if (appState.checked) {
+          cardCls += isCorrect ? ` state-correct` : ` state-wrong`;
+          if (appState.filterMode === `wrong` && isCorrect) cardCls += ` is-hidden-by-filter`;
+          if (appState.filterMode === `correct` && !isCorrect) cardCls += ` is-hidden-by-filter`;
+        } else if (userAns) {
+          cardCls += ` state-answered`;
+        }
+
+        let badgeHtml = `<span class="tag tag-neutral">1 бал</span>`;
+        if (appState.checked) {
+          badgeHtml = isCorrect
+            ? `<span class="tag tag-success">+1 бал · Вірно</span>`
+            : `<span class="tag tag-error">0 балів · Помилка</span>`;
+        } else if (userAns) {
+          badgeHtml = `<span class="tag">Відповідь обрано</span>`;
+        }
+
+        let yesBtnCls = `choice-btn`;
+        let noBtnCls = `choice-btn`;
+        if (appState.checked) {
+          if (userAns === `yes`) {
+            yesBtnCls += isCorrect ? ` is-correct-choice` : ` is-wrong-choice`;
+          }
+          if (userAns === `no`) {
+            noBtnCls += isCorrect ? ` is-correct-choice` : ` is-wrong-choice`;
+          }
+        }
+
+        let feedbackHtml = ``;
+        if (appState.checked) {
+          const correctText = q.correctAnswer === `yes` ? `Так, у коді є помилка` : `Ні, код правильний`;
+          const statusTitle = isCorrect
+            ? `Правильно (${correctText})`
+            : (userAns ? `Неправильно. Вірна відповідь: ${correctText}` : `Відповідь не обрано. Вірна відповідь: ${correctText}`);
+          feedbackHtml = `
+            <div class="feedback-box ${isCorrect ? `is-correct` : `is-wrong`}">
+              <p class="feedback-title">${statusTitle}</p>
+              <p class="feedback-body">${escapeHtml(q.explanation)}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="${cardCls}">
+            <div class="task-head">
+              <div class="task-meta-left">
+                <span class="mono-label">ЗАВДАННЯ 0${q.id}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+
+            <div class="code-box" aria-label="Фрагмент коду Python для завдання ${q.id}">${renderCodeBlock(q.code)}</div>
+
+            <div>
+              <p class="task-prompt">Чи є помилка в цьому коді?</p>
+              <div class="choice-group" style="margin-top: var(--space-sm);" role="group" aria-label="Варіанти відповіді для завдання ${q.id}">
+                <button type="button" class="${yesBtnCls}" aria-pressed="${userAns === `yes` ? `true` : `false`}" onclick="selectPart1Answer(${q.id}, 'yes')">
+                  <span>Так, є помилка</span>
+                </button>
+                <button type="button" class="${noBtnCls}" aria-pressed="${userAns === `no` ? `true` : `false`}" onclick="selectPart1Answer(${q.id}, 'no')">
+                  <span>Ні, код правильний</span>
+                </button>
+              </div>
+            </div>
+
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderPart2() {
+      const container = document.getElementById(`part2-container`);
+      if (!container) return;
+
+      container.innerHTML = PART2_QUESTIONS.map(function (q) {
+        const userLetter = appState.part2[String(q.id)] || ``;
+        const isCorrect = appState.checked && userLetter === q.correctLetter;
+        const isFocused = !appState.checked && appState.activePart2Task === q.id;
+
+        let cardCls = `match-card`;
+        if (isFocused) cardCls += ` is-focused-task`;
+        if (appState.checked) {
+          cardCls += isCorrect ? ` state-correct` : ` state-wrong`;
+          if (appState.filterMode === `wrong` && isCorrect) cardCls += ` is-hidden-by-filter`;
+          if (appState.filterMode === `correct` && !isCorrect) cardCls += ` is-hidden-by-filter`;
+        } else if (userLetter) {
+          cardCls += ` state-answered`;
+        }
+
+        let badgeHtml = `<span class="tag tag-neutral">1 бал</span>`;
+        if (appState.checked) {
+          badgeHtml = isCorrect
+            ? `<span class="tag tag-success">+1 бал · Вірно</span>`
+            : `<span class="tag tag-error">0 балів · Помилка</span>`;
+        } else if (userLetter) {
+          const matchedOpt = OUTPUT_OPTIONS.find(function (o) { return o.letter === userLetter; });
+          badgeHtml = `<span class="tag">Обрано: ${userLetter}${matchedOpt ? ` (${matchedOpt.output})` : ``}</span>`;
+        }
+
+        let selectCls = `carbon-select`;
+        if (appState.checked) {
+          selectCls += isCorrect ? ` is-correct` : ` is-error`;
+        }
+
+        const optionsHtml = `<option value="">— Оберіть результат (А–Е) —</option>` + OUTPUT_OPTIONS.map(function (opt) {
+          const selectedAttr = userLetter === opt.letter ? ` selected` : ``;
+          return `<option value="${opt.letter}"${selectedAttr}>${opt.letter} — ${opt.output}</option>`;
+        }).join(``);
+
+        let feedbackHtml = ``;
+        if (appState.checked) {
+          const correctOpt = OUTPUT_OPTIONS.find(function (o) { return o.letter === q.correctLetter; });
+          const correctLabel = `${q.correctLetter} (${correctOpt ? correctOpt.output : ``})`;
+          const statusTitle = isCorrect
+            ? `Правильно (${correctLabel})`
+            : (userLetter ? `Неправильно. Правильний результат: ${correctLabel}` : `Відповідь не обрано. Правильний результат: ${correctLabel}`);
+          feedbackHtml = `
+            <div class="feedback-box ${isCorrect ? `is-correct` : `is-wrong`}">
+              <p class="feedback-title">${statusTitle}</p>
+              <p class="feedback-body">${escapeHtml(q.explanation)}</p>
+            </div>
+          `;
+        }
+
+        const labelId = `select-match-${q.id}`;
+        return `
+          <article class="${cardCls}">
+            <div class="task-head">
+              <div class="task-meta-left">
+                <span class="mono-label">ЗАВДАННЯ ${q.id < 10 ? `0` + q.id : q.id}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+
+            <div class="code-box" aria-label="Фрагмент коду Python для завдання ${q.id}">${renderCodeBlock(q.code)}</div>
+
+            <div class="match-control-row">
+              <div class="field-group">
+                <label class="field-label" for="${labelId}">Відповідний результат виведення:</label>
+                <select id="${labelId}" class="${selectCls}" onchange="selectPart2Answer(${q.id}, this.value)">
+                  ${optionsHtml}
+                </select>
+              </div>
+              <button type="button" class="select-pick-btn${isFocused ? ` is-active` : ``}" onclick="setActivePart2Task(${q.id})">
+                ${isFocused ? `Активне для банку` : `Обрати з банку`}
+              </button>
+            </div>
+
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderOutputBank() {
+      const bankContainer = document.getElementById(`output-bank-container`);
+      const bankHint = document.getElementById(`bank-active-hint`);
+      if (!bankContainer) return;
+
+      const activeId = appState.activePart2Task || 7;
+      if (bankHint) {
+        bankHint.textContent = appState.checked
+          ? `Режим перегляду результатів. Клацніть на будь-який варіант, щоб змінити відповідь для завдання ${activeId}.`
+          : `Зараз активне завдання ${activeId}. Клацніть на результат нижче, щоб призначити його до завдання ${activeId}.`;
+      }
+
+      bankContainer.innerHTML = OUTPUT_OPTIONS.map(function (opt) {
+        const assignedTasks = PART2_QUESTIONS.filter(function (q) {
+          return appState.part2[String(q.id)] === opt.letter;
+        }).map(function (q) { return q.id; });
+
+        const isAssigned = assignedTasks.length > 0;
+        let statusText = `Вільно`;
+        if (assignedTasks.length === 1) {
+          statusText = `Призначено: № ${assignedTasks[0]}`;
+        } else if (assignedTasks.length > 1) {
+          statusText = `Повтор: № ${assignedTasks.join(`, `)}`;
+        }
+
+        return `
+          <button type="button" class="bank-option${isAssigned ? ` is-assigned` : ``}" onclick="assignFromBank('${opt.letter}')">
+            <span class="bank-option-left">
+              <span class="bank-letter">${opt.letter}</span>
+              <span class="bank-output">${escapeHtml(opt.output)}</span>
+            </span>
+            <span class="bank-status">${statusText}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderAll() {
+      renderScoreboard();
+      renderPart1();
+      renderPart2();
+      renderOutputBank();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.part1 && typeof saved.part1 === `object`) appState.part1 = saved.part1;
+            if (saved.part2 && typeof saved.part2 === `object`) appState.part2 = saved.part2;
+            if (typeof saved.checked === `boolean`) appState.checked = saved.checked;
+            if (typeof saved.filterMode === `string`) appState.filterMode = saved.filterMode;
+            if (typeof saved.activePart2Task === `number`) appState.activePart2Task = saved.activePart2Task;
+          }
+        } catch (err) {
+          /* Start with clean default state */
+        }
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
